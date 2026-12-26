@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#191823"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Meet Mrs. Smith | Writing Room</title>
+<meta name="description" content="A stop-motion introduction to Mrs. Smith and a one-sentence cursive writing activity.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta property="og:title" content="Meet Mrs. Smith | Writing Room">
+<meta property="og:description" content="A stop-motion introduction to Mrs. Smith and a one-sentence cursive writing activity.">
+<link rel="icon" href="../assets/book.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+
+
+
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:#191823;display:grid;place-items:center;font:800 16px nunito,sans-serif;color:#fcf1dc;overflow:hidden}#stage{position:relative;overflow:hidden;width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:manipulation}canvas{display:block;width:100%;height:100%}#toolbar{position:fixed;top:12px;display:flex;gap:4px;padding:6px 10px;background:#1e1a25ed;border-radius:26px;align-items:center;transition:.25s;box-shadow:0 3px 12px #23102530;max-width:99vw;z-index:5}#toolbar.hide:not(:hover,:focus-within){opacity:0;transform:translateY(-16px);pointer-events:none}button{color:inherit;background:transparent;font:inherit;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;height:36px;min-width:36px;border-radius:22px;padding:0 9px}button:hover,button:focus-visible{background:#ffffff29}svg{height:20px;width:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}#count{width:52px;text-align:center;font-size:14px}#toggle{background:#f5be57;color:#392626}#toggle:hover{background:#ffda8d}input{width:clamp(55px,20vw,310px);accent-color:#edb958;cursor:pointer}#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 4vmin fraunces;pointer-events:none}#spoken{position:absolute;left:-9999px}#launch{background:#ffc95e;color:#312331;font:900 clamp(15px,2.46vmin,28px) fraunces;padding:0 1.6em;height:clamp(36px,7.9vmin,68px);border:3px solid #ffeeae;box-shadow:0 4px 0 #8f4927,0 6px 24px #36193255;border-radius:999px;gap:9px}#launch:hover{background:#ffd37b}#launch[hidden],#toolbar[hidden]{display:none}#launch svg{fill:currentColor}select{font:inherit;font-size:14px;background:#33303b;border:0;border-radius:18px;color:#fff4db;padding:7px;max-width:26vw}body.playing{cursor:none} @media(max-width:610px){#toolbar{padding:4px;gap:1px;top:4px}#toolbar button{min-width:24px;padding:0 4px}#count{display:none}select{font-size:12px}}@media(max-height:500px){#launch{bottom:8px}}
+
+#startPanel{position:fixed;bottom:max(6px,calc(50dvh - 25.6vw));display:flex;align-items:center;gap:clamp(9px,1.6vmin,21px)}
+#startPanel[hidden]{display:none}
+.voice{gap:9px;font-size:15px;white-space:nowrap;border:1px solid #6f6c73;color:#fff7ec;padding:0 12px}
+.voice[aria-pressed=true]{color:#fce5af;border-color:#d39a58;background:#52402d}
+.voice .track{display:block;width:31px;height:18px;background:#817e83;border-radius:12px;position:relative}
+.voice .track::before{content:'';display:block;position:absolute;width:12px;height:12px;left:3px;top:3px;background:white;border-radius:50%;transition:.14s}
+.voice[aria-pressed=true] .track{background:#ffc95e}
+.voice[aria-pressed=true] .track::before{transform:translateX(13px);background:#392929}
+#startVoice{font-size:clamp(14px,2.2vmin,23px);height:clamp(36px,7.9vmin,68px);border:2px solid #fff0cd;color:#fff6de;padding:0 1.1em;border-radius:99px;background:#2d2530f5;box-shadow:0 4px 0 #391e21,0 6px 24px #36193255}
+#startVoice:hover,.voice:hover{filter:brightness(1.18)}
+#startVoice[aria-pressed=true]{background:#174d4b}
+#launch:focus-visible,.voice:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:720px){#toolbar{gap:1px;padding:4px;flex-wrap:wrap;justify-content:center}#count{display:none}#toolbar button{min-width:20px;padding:0 5px}#toolbar .voice{font-size:13px;gap:5px}#toolbar .voice .track{display:none}#timeline{max-width:16vw}#chapter{max-width:23vw;font-size:13px}}
+@media(max-width:440px){#timeline{max-width:14vw}#toolbar button{padding:0 3px}#toolbar .voice{font-size:12px}#chapter{max-width:21vw}#launch{padding:0 16px}#startVoice{padding:0 10px}}
+
+#notice{position:fixed;top:74px;z-index:7;max-width:92vw;padding:10px 20px;text-align:center;border-radius:12px;color:#fff3da;background:#211c2cf5;box-shadow:0 3px 10px #110b2155}
+#status{z-index:6}
+#status.fallback{background:#152c32;pointer-events:auto;font:800 clamp(15px,2.9vmin,28px) nunito;line-height:1.5;padding:7%}
+#status.fallback a{color:#ffcf73}
+@media (max-aspect-ratio:4/3) and (max-width:760px) {
+ #startPanel{bottom:auto;top:calc(50dvh + 28.125vw + 14px)}
+ #launch,#startVoice{height:46px}
+}
+@media (max-width:540px) and (max-aspect-ratio:4/3){
+ #toolbar{width:min(98vw,425px);top:clamp(8px,calc(50dvh - 28.125vw - 110px),100px);row-gap:3px}
+ #toolbar button{min-width:28px;padding:0 4px}
+ #toolbar #voice{font-size:13px;padding:0 8px}
+ #timeline{order:1;flex:1 1 80%;max-width:81vw;height:22px}
+ #chapter{flex:1;min-width:72px;max-width:31vw;font-size:12px}
+ #count{display:block;order:2;font-size:13px;width:40px}
+ #notice{top:auto;bottom:12px}
+}
+@media (max-width:360px){#toolbar #voice{font-size:12px;padding:0 5px}#chapter{padding-left:4px}}
+@media (max-height:320px){#launch,#startVoice{height:32px;font-size:13px}}
+#skip{position:fixed;right:max(2.2vw,calc(50vw - 85dvh));bottom:max(2.8dvh,calc(50dvh - 25.3vw));gap:.48em;font:800 clamp(13px,1.8vmin,19px) nunito,sans-serif;color:#fff2d8;text-shadow:0 1px 2px #532920;background:#41221773;padding:0 1em;min-height:38px;letter-spacing:.005em;border:1px solid #ffedbf47;white-space:nowrap;z-index:9}
+#skip svg{width:1.1em;height:1.1em}
+#skip:hover,#skip:focus-visible{background:#31202ae8;color:#fff}
+#skip:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#assignment{position:fixed;inset:0;width:100vw;height:100dvh;background:#191823;object-fit:contain;z-index:12;outline:none;user-select:none;-webkit-user-drag:none}
+#assignment[hidden],#skip[hidden],[hidden]{display:none!important}
+body.finished #stage,body.finished #toolbar,body.finished #startPanel,body.finished #skip,body.finished #notice{display:none!important}
+body.finished #assignment{cursor:default}
+#assignmentCopy{inset:0;z-index:13;width:100%;height:100dvh;position:fixed;display:grid;align-content:center;justify-items:center;text-align:center;padding:4%;background:#194944;font-family:fraunces,serif;font-size:clamp(18px,4vmin,55px);outline:none}
+#assignmentCopy p{margin:.3em;color:#ffdc90;font-family:nunito,sans-serif}
+#assignmentCopy strong{font-size:1.28em}
+#assignmentCopy em{margin-top:.5em}
+#stage video{width:100%;height:100%;display:block;object-fit:contain}
+#stage>img{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stage video::-webkit-media-controls{display:none!important}
+@media(max-aspect-ratio:7/5) and (max-width:850px){
+ #startPanel{bottom:auto;top:calc(50dvh + 28.125vw + 11px)}
+ #skip{right:auto;left:50%;transform:translateX(-50%);top:calc(50dvh + 28.125vw + 70px);bottom:auto;background:transparent;border:0;color:#fce6bd}
+}
+@media(max-width:735px) and (min-aspect-ratio:7/5){
+ #startPanel{left:max(6px,calc(50vw - 84dvh));gap:7px}
+ #launch,#startVoice{padding:0 .82em;gap:6px}
+ #skip{font-size:12px;right:max(10px,calc(50vw - 84dvh));padding:0 .65em;min-height:31px;bottom:8px}
+}
+@media(max-width:490px) and (min-aspect-ratio:7/5){
+ #launch,#startVoice,#skip{font-size:11px;height:29px;min-height:26px;border-width:1px;padding:0 7px;gap:3px}
+ #startVoice .track,#skip svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+@media (min-aspect-ratio:1/1),(min-width:851px){
+ #startPanel{top:auto;bottom:max(6px,calc(50dvh - 25.6vw))}
+ #skip{top:auto;left:auto;transform:none;right:max(2.2vw,calc(50vw - 85dvh));bottom:calc(max(6px,50dvh - 25.6vw) + clamp(18px,3.95vmin,34px) - 19px);height:38px;background:#41221780;color:#fff2d8;border:1px solid #ffedbf47}
+}
+@media (max-width:780px) and (min-aspect-ratio:1/1){
+ #startPanel{left:max(10px,calc(50vw - 84dvh));gap:7px}
+ #launch,#startVoice{padding:0 .78em;gap:6px;height:clamp(36px,7.9vmin,54px)}
+ #skip{font-size:12px;right:max(10px,calc(50vw - 84dvh));padding:0 .65em;min-height:32px;height:36px;bottom:calc(max(6px,50dvh - 25.6vw) + clamp(18px,3.95vmin,27px) - 18px)}
+}
+@media (max-width:510px) and (min-aspect-ratio:1/1){
+ #launch,#startVoice,#skip{font-size:11px;height:29px;min-height:26px;border-width:1px;padding:0 7px;gap:3px}
+ #startVoice .track,#skip svg{display:none}
+}
+@media (max-width:385px) and (min-aspect-ratio:1/1){
+ #launch svg{display:none}
+ #launch,#startVoice,#skip{font-size:10.5px;padding:0 6px}
+}
+@media (max-aspect-ratio:1/1) and (max-height:510px){
+ #startPanel{top:calc(50dvh + 28.125vw + 4px);bottom:auto}
+ #launch,#startVoice{height:32px}
+ #skip{top:auto;bottom:2px;right:50%;transform:translateX(50%);height:30px;min-height:28px;padding:0 5px}
+}
+#roomLoop{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;z-index:14;pointer-events:none;opacity:0;background:#191823}
+#roomLoop.ready{opacity:1}
+#endControls{position:fixed;z-index:15;bottom:max(10px,calc(50dvh - 26.1vw),3.4dvh);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(9px,1.65vmin,20px);white-space:nowrap;user-select:none;font:800 clamp(14px,2.25vmin,23px) nunito,sans-serif}
+#endControls button{border-radius:99px;gap:.48em;position:relative;padding:0 1.23em;height:clamp(38px,6.96vmin,70px);background:#214b48;color:#fff6dd;border:2px solid #ffdf9e;box-shadow:0 3px 0 #582e23bf,0 5px 14px #35191547;text-shadow:0 1px #160e0677;touch-action:manipulation}
+#endControls button::after{content:'';position:absolute;inset:3px;border-radius:99px;border:1px dashed #fbdf9959;pointer-events:none}
+#endControls #endMute{min-width:8em}
+#endControls #startOver{background:#382a2b;color:#ffefce;border-color:#eec48a}
+#endControls svg{width:1.24em;height:1.24em;color:#ffcf7c;stroke-width:2.2}
+#endControls button:hover,#endControls button:focus-visible{filter:brightness(1.18)}
+#endControls button:active{transform:translateY(2px);box-shadow:0 1px 0 #582e23bf}
+@media(max-aspect-ratio:7/5){
+ #endControls{bottom:auto;top:calc(50dvh + 26vw);max-height:12dvh}
+}
+@media(max-aspect-ratio:1/1){#endControls{top:calc(50dvh + 28.125vw + 18px)}}
+@media(max-height:510px) and (min-aspect-ratio:1/1){
+ #endControls{bottom:max(5px,2.65dvh);top:auto;font-size:clamp(11px,3.5vmin,15px)}
+ #endControls button{height:clamp(26px,9.7dvh,40px);padding:0 1em}
+}
+@media(max-width:355px){#endControls{font-size:12px;gap:8px}#endControls button{padding:0 .9em}}
+@media(prefers-reduced-motion:reduce){#roomLoop{display:none!important}}
+
+</style>
+<link rel="stylesheet" href="classroom.css"></head>
+<body><a class="room-home" title="Return to the writing room" aria-label="Menu, return to the writing room" href="../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Menu</span></a><main id="stage" aria-label="Meet Mrs. Smith, an animated introduction"><div id="status">Opening the classroom…</div></main><div id="spoken" aria-live="off"></div>
+<div role="status" id="notice" hidden></div>
+<nav id="toolbar" hidden aria-label="Movie controls">
+<a class="room-home" title="Return to the writing room" aria-label="Menu, return to the writing room" href="../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Menu</span></a>
+<button id="back" title="Previous scene (Left arrow)" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M5 4v16M19 5 9 12l10 7Z"/></svg></button>
+<button id="toggle" title="Play or pause (Space)" aria-label="Play"></button>
+<button id="next" title="Next scene (Right arrow)" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M19 4v16M5 5l10 7-10 7Z"/></svg></button>
+<input type="range" id="timeline" min="0" max="93.5" step="0.1" value="0" aria-label="Playback position"><span id="count">0:00</span>
+<select id="chapter" aria-label="Choose a scene"></select>
+<button id="voice" class="voice" title="Toggle AI narration (V)" aria-pressed="true"><span class="track"></span><span>Voice on</span></button>
+<button id="sound" title="Mute or unmute (M)" aria-label="Mute"></button>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</nav>
+<div id="startPanel" hidden><button id="launch"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z"/></svg>Play movie</button><button id="startVoice" class="voice" title="Toggle AI narration (V)" aria-pressed="true"><span class="track"></span><span>Voice on</span></button></div>
+<button id="skip" title="Skip to assignment (End)">Skip to assignment<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></svg></button>
+<img id="assignment" hidden tabindex="-1" draggable="false" src="./prompt.webp" alt="What’s one thing I should know about you? Write one sentence in cursive. Add a detail I can picture. You could start with “I love…”">
+<section id="assignmentCopy" hidden tabindex="-1"><strong>What’s one thing I should know about you?</strong><p>Write one sentence in cursive.</p><p>Add a detail I can picture.</p><em>I love…</em></section>
+<video id="roomLoop" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" hidden></video>
+<nav id="endControls" aria-label="Writing time" hidden>
+ <button type="button" id="endMute" title="Mute writing music (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Mute</span></button>
+ <button type="button" id="startOver" title="Play the movie from the beginning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 9A9 9 0 1 1 4 16"/></svg>Start over</button>
+</nav>
+
+
+<script>
+// Keep the writing prompt on screen after playback. Only an explicit press of Start over restarts the lesson.
+;(()=>{
+ const el=id=>document.getElementById(id)
+ const held=()=>document.body.classList.contains('finished')
+ const still=el('assignment'),copy=el('assignmentCopy'),room=el('roomLoop'),controls=el('endControls')
+ const musicButton=el('endMute'),restart=el('startOver'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const originalTitle=document.title
+ let session=0,muted=false,playAgain,ctx,decoded,gain,source,simpleAudio,starting=false
+ const writingBuffer=async()=>{
+   const response=await fetch('./writing-time.mp3')
+   if(!response.ok)throw Error('Missing music')
+   return ctx.decodeAudioData(await response.arrayBuffer())
+ }
+ function musicLabel(){
+  el('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
+  musicButton.querySelector('span').textContent=muted?'Unmute':'Mute'
+  musicButton.title=(muted?'Unmute':'Mute')+' writing music (M)'
+  musicButton.setAttribute('aria-label',(muted?'Unmute':'Mute')+' writing music')
+ }
+ function volume(rise=false){
+  musicLabel()
+  if(gain){
+   const t=ctx.currentTime,p=gain.gain
+   p.cancelScheduledValues(t);p.setValueAtTime(p.value,t)
+   p.linearRampToValueAtTime(muted?0:1,t+(rise?1.6:.072))
+  }
+  if(simpleAudio)simpleAudio.muted=muted
+ }
+ async function playMusic(){
+  if(starting||source||!held()||muted)return
+  const id=session
+  starting=true
+  try{
+   const Engine=window.AudioContext||window.webkitAudioContext
+   if(!Engine)throw Error('media playback')
+   ctx=ctx||new Engine({sampleRate:48000})
+   if(ctx.state!=='running')await ctx.resume()
+   if(!decoded)decoded=writingBuffer()
+   const buffer=await decoded
+   if(id!==session||!held())return
+   gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination)
+   source=ctx.createBufferSource();source.buffer=buffer;source.loop=true
+   source.connect(gain);source.start();volume(true)
+  }catch{
+   if(id!==session||!held())return
+   if(!simpleAudio){
+    simpleAudio=new Audio('./writing-time.mp3')
+    simpleAudio.loop=true
+   }
+   simpleAudio.muted=muted
+   try{await simpleAudio.play()}catch{if(id===session){muted=true;musicLabel()}}
+  }finally{if(id===session)starting=false}
+ }
+ function changeMusic(){
+  if(!held())return
+  muted=!muted;volume()
+  if(!muted){if(ctx?.state==='suspended')ctx.resume().catch(()=>{});playMusic()}
+ }
+ function stopMusic(){
+  starting=false
+  if(source){source.stop();source.disconnect();source=null}
+  if(gain){gain.disconnect();gain=null}
+  if(simpleAudio){simpleAudio.pause();simpleAudio.currentTime=0}
+ }
+ function showLoop(){
+  if(!held()||motion.matches){room.pause();room.classList.remove('ready');room.hidden=true;return}
+  if(!room.src)room.src='./writing-time.mp4'
+  room.hidden=false;room.muted=true
+  const id=session
+  const visible=()=>{if(id===session&&held()&&!motion.matches)room.classList.add('ready')}
+  room.onplaying=()=>{if(room.requestVideoFrameCallback)room.requestVideoFrameCallback(visible);else visible()}
+  room.onerror=()=>{room.hidden=true;room.classList.remove('ready')}
+  room.play().catch(()=>{if(id===session)room.hidden=true})
+ }
+ motion.addEventListener?.('change',showLoop)
+ function textOnly(){if(held()){still.hidden=true;copy.hidden=false;copy.focus({preventScroll:true})}}
+ window.holdAssignment=function(options={}){
+  if(held())return
+  ++session;muted=!!options.muted;playAgain=options.replay
+  document.body.classList.add('finished');document.body.classList.remove('playing')
+  document.title='Your turn • Mrs. Smith’s writing assignment'
+  el('spoken').setAttribute('aria-live','off');el('spoken').textContent=''
+  still.onerror=textOnly;still.hidden=false
+  if(still.complete&&!still.naturalWidth)textOnly()
+  else{
+   copy.hidden=still.complete;still.focus({preventScroll:true})
+   still.onload=()=>{if(held()){copy.hidden=true;still.focus({preventScroll:true})}}
+  }
+  musicLabel();controls.hidden=false;showLoop();playMusic()
+ }
+ musicButton.onclick=e=>{changeMusic();if(e.detail)musicButton.blur()}
+ restart.onclick=()=>{
+  if(!held())return
+  ++session;stopMusic();room.pause();room.classList.remove('ready')
+  if(room.readyState)room.currentTime=0
+  controls.hidden=room.hidden=still.hidden=copy.hidden=true
+  document.body.classList.remove('finished')
+  document.title=originalTitle;restart.blur()
+  if(playAgain)playAgain()
+  else if(window.replayFromStart)window.replayFromStart()
+  else location.reload()
+ }
+ document.addEventListener('keydown',e=>{
+  if(!held()||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.key.toLowerCase()!=='m')return
+  e.preventDefault();changeMusic()
+ })
+ el('skip').onclick=()=>window.holdAssignment()
+})()
+
+</script>
+<script id="family" type="application/json">{"pics":["./parents.jpg","./sons.jpg","./vacation.jpg"]}</script>
+<script>
+// If the local machine cannot draw the 3D set, keep the same controls and use the adjacent MP4.
+window.fallbackMovie=function(){
+ if(document.body.classList.contains('finished')||window.localVideoMode)return
+ window.localVideoMode=true
+ const get=id=>document.getElementById(id)
+ const stage=get('stage')
+ stage.onclick=null
+ stage.replaceChildren()
+ get('startPanel').hidden=false
+ get('skip').hidden=false
+ get('toolbar').hidden=true
+ get('chapter').replaceChildren()
+ document.body.classList.remove('playing')
+ const movieEl=document.createElement('video')
+ movieEl.id='movie'
+ movieEl.preload='none'
+ movieEl.playsInline=true
+ movieEl.setAttribute('aria-label','Meet Mrs. Smith. An animated writing lesson with captions.')
+ movieEl.poster="./cover.webp"
+ movieEl.src='./meet-mrs-smith.mp4'
+ const musicEl=document.createElement('audio')
+ musicEl.id='music'
+ musicEl.preload='none'
+ musicEl.src='./music.mp3'
+ stage.append(movieEl,musicEl)
+ function chooseMovie(){
+   const message=get('notice')
+   message.hidden=false
+   message.textContent='The movie couldn’t load. Press Play movie to retry or skip to the assignment.'
+ }
+ ;(()=>{
+'use strict'
+const $=name=>document.getElementById(name)
+const movie=$('movie'), alt=$('music'), bar=$('toolbar'), toggle=$('toggle'), timeline=$('timeline'), chapters=$('chapter')
+const positions=[0,8,17,29.5,37,49,60,76.5],stillTimes=[4.52,12.32,27.4,36.15,41.59,51.22,75.123,79.13]
+const duration=93.5
+const labels=['Welcome','New school','My family','School supplies','Favorite things','Birthday clue','Writing tip','Your turn','Assignment']
+labels.forEach((k,i)=>chapters.add(new Option(k,i)))
+let started=false,finished=false,voiceOn=true,muted=false,buffering=false,editing=false,wasPlaying=false,hideTimer,messageTimer,loadingTimer,neededTime=0
+const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+const scene=t=>Math.max(0,positions.reduce((v,k,i)=>t>=k?i:v,-1))
+const cues=[
+ [0,'Hi, Green Forest! I’m Mrs. Smith.'],
+ [3.56,'I’m new here. You’ll have to show me around!'],
+ [8,'I live just down the road in Harrison.'],
+ [11.01,'I taught at Bergman for several years.'],
+ [13.93,'And now, I get to write with you!'],
+ [17,'Meet my family. We have two boys.'],
+ [21.13,'Our son Zach writes software in Los Angeles.'],
+ [25.36,'His brother Evan helps keep Walmart’s computers safe.'],
+ [29.5,'Every writing teacher needs a few supplies.'],
+ [32.18,'You can borrow a pencil.'],
+ [33.82,'But the Diet Dr Pepper?'],
+ [35.65,'That’s mine.'],
+ [37,'I love family vacations.'],
+ [40.17,'I can always find time for a little shopping.'],
+ [43.36,'And my favorite sport?'],
+ [46.36,'Competitive napping.'],
+ [49,'Can you guess my birthday? Say it out loud!'],
+ [53.5,'May 4th! Yes, it’s Star Wars Day.'],
+ [56.95,'I’ll take my cake in this galaxy, thanks.'],
+ [60,'Here’s my advice for writers.'],
+ [62.06,'Start simple.'],
+ [63.74,'My first draft says, “I was tired.”'],
+ [67.08,'Now I’ll revise it with one detail you can picture.'],
+ [70.76,'I fell asleep with one shoe on and the other in my hand.'],
+ [76.5,'Now it’s your turn!'],
+ [78.31,'What’s one thing I should know about you?'],
+ [81.80,'Write one sentence in cursive,'],
+ [83.64,'just like you’ve been practicing.'],
+ [85.82,'You could start with “I love…”'],
+ [88.37,'and add a detail I can picture.'],
+ [90.90,'']]
+function update(){
+ if(finished||editing)return
+ let t=movie.currentTime
+ timeline.value=t
+ $('count').textContent=Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
+ chapters.value=scene(t)
+ const line=cues.reduce((v,a)=>t>=a[0]?a[1]:v,'')
+ if($('spoken').textContent!==line)$('spoken').textContent=line
+}
+function note(msg,ms=3200){
+ clearTimeout(messageTimer)
+ $('notice').textContent=msg;$('notice').hidden=false
+ messageTimer=setTimeout(()=>{$('notice').hidden=true},ms)
+}
+function wake(){
+ if(!started||finished)return
+ clearTimeout(hideTimer)
+ document.body.classList.remove('playing');bar.classList.remove('hide')
+ hideTimer=setTimeout(()=>{if(!movie.paused&&!buffering&&!editing&&!finished){bar.classList.add('hide');document.body.classList.add('playing')}},1900)
+}
+function icons(){
+ toggle.innerHTML=icon(movie.paused?'M6 4v16l14-8Z':'M8 5v14m8-14v14')
+ toggle.setAttribute('aria-label',movie.paused?'Play':'Pause')
+ $('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3Z'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))
+ $('sound').setAttribute('aria-label',muted?'Unmute all audio':'Mute all audio')
+ $('sound').title=muted?'Unmute all audio (M)':'Mute all audio (M)'
+ for(const b of [$('startVoice'),$('voice')]){
+  b.setAttribute('aria-pressed',String(voiceOn));b.lastElementChild.textContent=voiceOn?'Voice on':'Voice off'
+ }
+ $('spoken').setAttribute('aria-live',voiceOn&&!muted?'off':'polite')
+}
+function switchMix(){
+ movie.muted=muted||!voiceOn
+ alt.muted=muted||voiceOn||movie.paused||buffering||movie.seeking||finished
+ icons()
+}
+function sync(force=false){
+ if(finished||!alt.readyState||movie.seeking)return
+ const delta=alt.currentTime-movie.currentTime
+ if(force||Math.abs(delta)>.105)alt.currentTime=movie.currentTime
+}
+function startAlt(){
+ if(finished||!started||movie.paused)return
+ sync(true)
+ const r=alt.play()
+ if(r)r.catch(e=>{if(!finished&&!voiceOn&&!muted&&e.name!=='AbortError')note('Tap Voice to switch soundtracks again.')})
+}
+function flip(){
+ voiceOn=!voiceOn
+ if(started&&!voiceOn&&!movie.paused){sync();if(alt.paused)startAlt()}
+ switchMix();wake()
+}
+function wait(){
+ if(finished||movie.paused)return
+ buffering=true;alt.muted=true
+ clearTimeout(loadingTimer)
+ loadingTimer=setTimeout(()=>{if(buffering&&!finished)note('Loading the movie…',12000)},900)
+ wake()
+}
+function settled(){
+ if(finished)return
+ buffering=false;clearTimeout(loadingTimer)
+ if($('notice').textContent==='Loading the movie…')$('notice').hidden=true
+ if(alt.paused&&!movie.paused)startAlt()
+ sync(true);switchMix();wake()
+}
+function begin(){
+ if(finished)return
+ started=true;$('startPanel').hidden=true;$('skip').hidden=true;bar.hidden=false
+}
+function play(t){
+ if(finished)return
+ begin()
+ if(movie.error)movie.load()
+ if(typeof t==='number')neededTime=t
+ if(neededTime>0&&movie.readyState){movie.currentTime=neededTime;neededTime=0}
+ buffering=true;switchMix()
+ $('notice').hidden=true;const promise=movie.play()
+ if(!voiceOn||alt.readyState){startAlt()}else{alt.preload='auto';alt.load()}
+ if(promise)promise.catch(e=>{if(!finished&&e.name!=='AbortError')failure()})
+ icons();wake()
+}
+function failure(){
+ if(finished)return
+ movie.pause();alt.pause();clearTimeout(loadingTimer)
+ $('startPanel').hidden=false;$('skip').hidden=false;bar.hidden=true;started=false
+ clearTimeout(messageTimer);chooseMovie()
+}
+function pause(){
+ movie.pause();alt.pause();icons();wake()
+}
+function clickPlay(){if(finished)return;if(movie.paused)play();else pause()}
+function showAssignment(){
+ if(finished)return
+ finished=true
+ clearTimeout(hideTimer);clearTimeout(messageTimer);clearTimeout(loadingTimer)
+ movie.pause();alt.pause();movie.muted=alt.muted=true
+ bar.hidden=$('startPanel').hidden=$('skip').hidden=true
+ timeline.value=duration
+ toggle.setAttribute('aria-label','Assignment')
+ window.holdAssignment({muted,replay:restartLesson})
+}
+function restartLesson(){
+ clearTimeout(hideTimer);clearTimeout(loadingTimer);clearTimeout(messageTimer)
+ editing=buffering=wasPlaying=finished=started=false;neededTime=0
+ if(movie.readyState)movie.currentTime=0
+ if(alt.readyState)alt.currentTime=0
+ timeline.value='0';chapters.value='0';$('count').textContent='0:00'
+ bar.classList.remove('hide');$('notice').hidden=true;switchMix();play()
+}
+window.replayFromStart=restartLesson
+function go(t){
+ if(finished)return
+ if(t>=duration){showAssignment();return}
+ begin()
+ if(!movie.readyState){neededTime=t;movie.load()}
+ else movie.currentTime=t
+ update();wake()
+}
+function jump(i){
+ if(i===8){showAssignment();return}
+ go((movie.paused?stillTimes:positions)[Math.min(7,Math.max(0,i))])
+}
+async function full(){
+ const root=document.documentElement
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+ }catch{if(!finished)note('Use your browser’s full-screen command to fill the display.')}
+}
+movie.onloadedmetadata=()=>{if(neededTime>0){movie.currentTime=neededTime;neededTime=0}}
+movie.ontimeupdate=()=>{update();if(!buffering&&!movie.paused)sync()}
+movie.onplaying=settled
+movie.onpause=()=>{alt.pause();if(!finished){icons();wake()}}
+movie.onwaiting=wait
+movie.onseeking=()=>{alt.muted=true}
+movie.onseeked=()=>{update();settled()}
+movie.onended=showAssignment
+movie.onerror=failure
+alt.onloadedmetadata=()=>sync(true)
+alt.onplaying=()=>{if(!finished){sync();switchMix()}else alt.pause()}
+movie.onclick=clickPlay
+$('launch').onclick=()=>{ $('notice').hidden=true;play() }
+$('skip').onclick=showAssignment
+$('toggle').onclick=clickPlay
+$('voice').onclick=$('startVoice').onclick=flip
+$('sound').onclick=()=>{muted=!muted;switchMix();wake()}
+$('back').onclick=()=>jump(Math.max(0,scene(movie.currentTime)-1))
+$('next').onclick=()=>jump(scene(movie.currentTime)+1)
+$('full').onclick=full
+chapters.onchange=()=>{jump(+chapters.value);chapters.blur()}
+timeline.oninput=()=>{
+ if(!editing){editing=true;wasPlaying=!movie.paused;pause()}
+ if(movie.readyState)movie.currentTime=Math.min(+timeline.value,duration-.05)
+ wake()
+}
+function seekEnd(){
+ if(!editing)return
+ editing=false
+ const t=+timeline.value;timeline.blur();go(t)
+ if(wasPlaying&&!finished)play()
+}
+timeline.onchange=timeline.onblur=timeline.onpointercancel=seekEnd
+bar.addEventListener('click',e=>{if(e.detail)e.composedPath().find(node=>node.tagName==='BUTTON')?.blur()})
+addEventListener('mousemove',wake)
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return
+ const k=e.key.toLowerCase()
+ if(k==='f'){e.preventDefault();if(!e.repeat)full();return}
+ if(finished||e.repeat||k===' '&&e.target.matches('button'))return
+ let action={' ':clickPlay,v:flip,m:$('sound').onclick,arrowleft:$('back').onclick,arrowright:$('next').onclick,home:()=>{if(movie.readyState)movie.currentTime=0;play()},end:showAssignment}[k]
+ if(action){e.preventDefault();action()}
+})
+switchMix()
+})()
+
+}
+window.addEventListener('error',()=>{if(document.getElementById('status'))window.fallbackMovie()})
+</script>
+<script src="./classroom.js"></script>
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces) Fraunces-Italic[SOFT,WONK,opsz,wght].ttf: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<script>
+ addEventListener('pagehide',()=>{
+   if(document.getElementById('toggle')?.getAttribute('aria-label')==='Pause')document.getElementById('toggle').click()
+   const mute=document.getElementById('endMute')
+   if(document.body.classList.contains('finished')&&mute?.textContent.trim()==='Mute')mute.click()
+ })
+</script>
+</body></html>

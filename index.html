@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mrs. Smith’s Writing Room | Green Forest Middle School</title>
+<meta name="description" content="Meet Mrs. Smith or join Judge Owl in an interactive argument-writing lesson for sixth grade.">
+<meta name="theme-color" content="#10483f">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<link rel="icon" href="./assets/book.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/fraunces.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/caveat.woff2">
+<link rel="stylesheet" href="./assets/fonts.css">
+<link rel="stylesheet" href="./assets/room.css">
+<script src="./assets/room.js" defer></script>
+</head>
+<body>
+<div class="board" aria-hidden="true"></div>
+<svg id="lights" class="garland" aria-hidden="true"></svg>
+<main>
+  <header>
+    <p class="school">Green Forest Middle School <span aria-hidden="true">★</span> 6th Grade</p>
+    <h1>Mrs. Smith’s <em>Writing Room<svg viewBox="0 0 390 19" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q119 -2 222 5T385 14M37 14Q181 4 310 13"/></svg></em></h1>
+    <svg class="sunshine" viewBox="0 0 82 72" aria-hidden="true"><path d="M16 11Q30 25 42 31M4 44L32 43M17 67L40 54"/></svg>
+    <svg class="stars" viewBox="0 0 97 78" aria-hidden="true"><path d="M43 10Q43 32 63 35Q43 33 40 61Q36 37 16 34Q38 35 43 10ZM75 44Q75 58 87 60Q74 61 72 74Q70 60 60 59Q73 58 75 44Z"/></svg>
+  </header>
+  <section class="activities" aria-label="Classroom activities">
+    <article class="choice welcome">
+      <div class="picture">
+        <img src="./assets/meet.webp" width="1440" height="810" alt="A felt Mrs. Smith waving beside a smiling pencil.">
+        <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="./assets/wave.mp4" tabindex="-1"></video>
+      </div>
+      <div class="details">
+        <h2>Meet Mrs. Smith</h2>
+        <p>Get to know your teacher, then write a sentence about yourself.</p>
+        <div class="actions">
+          <a id="intro" class="primary" href="./meet-mrs-smith/" aria-label="Open movie, Meet Mrs. Smith">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5 4.6a1.6 1.6 0 0 1 2.45-1.37l12.03 7.39a1.62 1.62 0 0 1 0 2.76L7.45 20.77A1.6 1.6 0 0 1 5 19.4Z"/></svg>Open movie</a>
+          <a class="extra" href="./meet-mrs-smith/meet-mrs-smith.mp4" download="Meet Mrs Smith.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Download MP4</a>
+        </div>
+      </div>
+    </article>
+    <article class="choice lesson">
+      <div class="picture">
+        <img src="./assets/court.webp" width="1440" height="810" alt="Judge Owl, Hook the Fox and Detective Evidence in court.">
+        <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="./assets/gavel.mp4" tabindex="-1"></video>
+      </div>
+      <div class="details">
+        <h2>Order in the Court!</h2>
+        <p>Should middle schoolers get daily recess? Build your argument with Judge Owl.</p>
+        <div class="actions">
+          <a id="lesson" class="primary" href="./order-in-the-court/" aria-label="Start lesson, Order in the Court!">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></svg>Start lesson</a>
+          <button hidden id="copy" class="extra" title="Copy the direct link for Google Classroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5m-3.7-2.9L13 4.4A4.7 4.7 0 0 1 19.6 11l-2.2 2.2m-4.2 4.2L11 19.6A4.7 4.7 0 0 1 4.4 13l2.2-2.2"/></svg><span>Copy lesson link</span></button>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+<dialog id="linkDialog" aria-labelledby="linkCaption">
+  <form method="dialog">
+    <h2 id="linkCaption">Order in the Court!</h2>
+    <label for="address">Copy this link into Google Classroom.</label>
+    <input readonly type="url" id="address" spellcheck="false">
+    <button class="primary">Done</button>
+  </form>
+</dialog>
+<div id="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>

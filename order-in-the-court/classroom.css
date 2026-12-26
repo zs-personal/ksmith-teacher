@@ -1,0 +1,160 @@
+/* Keep the return link and slide controls together on projection screens and small touchscreens. */
+body {height:100dvh}
+.lesson-dock{position:fixed;left:max(2vw,12px);right:max(2vw,12px);bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:14px;pointer-events:none}
+.lesson-dock>*{pointer-events:auto}
+.lesson-dock nav,.lesson-dock #prog{position:static;flex:none}
+.lesson-dock nav{margin-left:auto}
+.room-home{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:48px;flex:none;background:var(--paper);font-size:17px;font-weight:900;color:var(--ink);border:3px solid var(--ink);padding:0 15px;border-radius:100px;text-decoration:none;box-shadow:3px 4px 0 var(--ink)}
+.room-home svg{width:20px;height:20px}
+.room-home:hover,.lesson-dock button:not(:disabled):hover{filter:brightness(1.05);background:#ffefbb}
+#next.restart svg{display:none}
+#prev:disabled{opacity:.60;cursor:default}
+#bench{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;object-position:50% 50%}
+body.dim #bench{opacity:.4}
+.card,.quiz{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97745255 transparent}
+.card.low{max-height:calc(100dvh - 236px)}
+@media(max-width:1050px){#dots{display:none}.lesson-dock{gap:8px}.lesson-dock nav{gap:6px}}
+@media(max-width:820px){
+ .room-home span{display:none}.room-home{width:46px;min-height:46px;padding:0}
+ .lesson-dock #prog{font-size:14px}
+ .lesson-dock nav button{padding:0;min-width:45px;min-height:45px;height:45px}
+ .lesson-dock nav #next{padding:0 .7em;font-size:18px}
+ .card.low{max-height:calc(100dvh - 212px);bottom:78px}
+ .quiz{max-height:calc(100dvh - 104px)}
+ .hero .sub{line-height:1.25}
+ .sl .start{white-space:normal;width:max-content;max-width:87vw;bottom:82px;font-size:clamp(15px,3.5vw,20px);text-align:center}
+}
+@media(max-width:540px){
+ .lesson-dock{left:8px;right:8px;gap:5px}
+ .lesson-dock nav{gap:4px}
+ .lesson-dock nav button,.room-home{min-width:39px;width:39px;height:40px;min-height:40px;box-shadow:2px 3px 0 var(--ink);border-width:2.5px}
+ .lesson-dock nav svg,.room-home svg{width:19px;height:19px}
+ .lesson-dock nav #next{width:auto;padding:0 .55em;gap:1px;font-size:17px}
+ .lesson-dock #prog{padding:6px 8px;min-height:40px}
+ #count{font-size:14px;white-space:nowrap}
+ .kick{font-size:13px}
+ .hero h1{line-height:1.05}
+ .hero .tag{font-size:14px}
+ .card.side,.card.side.essay{max-height:47dvh;bottom:74px}
+ .sl .quiz{padding:13px 15px 16px;max-height:calc(100dvh - 89px)}
+ .ans{grid-template-columns:1fr;gap:.51em}
+ .ans button{min-height:44px;border-width:3px;font-size:17px}
+ .qs{font-size:19px}.qhead .lil{font-size:25px}.qn,.score,.reveal{font-size:16px}
+ .timer{margin:10px 0}
+ .card .def,.card .ex p{font-size:18px}
+ .card .vs,.team,.grid{grid-template-columns:1fr}
+ .card.low{max-height:48dvh}.card.low .team{display:grid;grid-template-columns:1fr}
+ .essay .eh{flex-wrap:wrap}
+}
+@media(max-width:375px){
+ .lesson-dock nav button,.room-home{min-width:34px;width:34px;height:37px;min-height:37px}
+ .lesson-dock #prog{padding:5px 6px;min-height:37px}
+ #count{font-size:13px}.lesson-dock nav #next{padding:0 .52em}#next svg{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .hero{top:2vh}.hero h1{font-size:12vh}.hero .sub{font-size:5vh}
+ .hero .tag{font-size:3.45vh}.sl .start{bottom:65px;font-size:14px}
+ .lesson-dock{bottom:8px}
+ .head h2{font-size:32px}.head{top:8px}
+ .kick{font-size:13px}
+ .lesson-dock nav button,.room-home{height:40px;min-height:40px}
+ .sl .card.side,.sl .card.side.essay{max-height:calc(100dvh - 84px);bottom:64px;top:auto;left:auto;right:12px;width:49vw}
+ .sl:has(.card.side.show) .head{max-width:44vw}
+ .sl .card.low{max-height:48dvh;bottom:64px}
+ .sl .card.wide{bottom:65px}
+ .sl .quiz{top:8px;max-height:calc(100dvh - 76px);padding:12px}
+ .qs{font-size:18px}.ans{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}
+ .ans button{min-height:38px;font-size:15px}.timer{margin:8px 0}
+}
+/* The title has its own space above the judge. */
+.hero{top:3.5dvh}
+.hero h1{font-size:min(9.5vw,13.5dvh,150px)}
+.hero .sub{font-size:clamp(21px,min(2.6vw,4.1dvh),36px)}
+.hero .tag{margin-bottom:.55em}
+.sl .start{bottom:clamp(77px,11.5dvh,145px)}
+/* In a two-column layout the speaker gets the whole area beside the card. */
+[data-layout="right"] #bench{object-position:74.8% 56.4%}
+[data-layout="right"] #bub{width:min(37vw,500px);max-width:44vw}
+[data-layout="left"] #bench{object-position:24.5% 63%}
+[data-layout="left"] #bub{width:44vw;max-width:44vw}
+[data-layout="low"] #bub{width:max-content;max-width:min(94vw,866px)}
+[data-layout="low"] .sl.on .low{max-height:min(49dvh,calc(100dvh - 111px - var(--bubble-end,215px)))}
+[data-layout="stack"] .sl.on .card.side.show{max-height:min(49dvh,calc(100dvh - 83px - var(--bubble-end,215px)))}
+[data-layout="stack"] #bench{height:88%;bottom:auto}
+[data-layout="stack"] .sl.on .essay{max-height:calc(100dvh - var(--top,120px) - 84px)}
+@media(min-width:821px){
+ .sl:last-of-type .card{width:min(49vw,714px);padding:clamp(14px,2.3dvh,24px)}
+ .sl:last-of-type .card .def{font-size:clamp(18px,2.9dvh,27px);margin-bottom:.4em}
+ .sl:last-of-type .card .chips{gap:.37em;margin-bottom:.65em}
+ .sl:last-of-type .chips li{font-size:clamp(15px,min(1.38vw,2.3dvh),21px);padding:.11em .65em}
+ .sl:last-of-type ol.jobs{margin-bottom:.5em}
+ .sl:last-of-type ol.jobs li{font-size:clamp(16px,min(1.62vw,2.6dvh),24px);margin-bottom:.21em;line-height:1.27}
+ .sl:last-of-type .tt{margin:.1em 0 0;font-size:clamp(16px,min(1.4vw,2.6dvh),23px);padding:.4em .65em}
+ .card.side.essay{padding:clamp(14px,1.5vw,22px);width:min(56vw,820px)}
+ .essay p{font-size:clamp(16px,min(1.36vw,2.45dvh),22px);line-height:1.4;margin-bottom:.47em}
+ .essay .tt{font-size:clamp(16px,min(1.33vw,2.4dvh),22px);margin-bottom:0}
+}
+@media(min-width:821px) and (max-height:705px){
+ .head h2{font-size:min(5vw,8.3dvh)}
+ .head{top:14px}
+ .kick{margin-bottom:.3em;font-size:15px}
+ .card.side{padding:14px}
+ .def{font-size:20px}.chips li,.ex p{font-size:17px}
+ .chips,.ex{margin-bottom:.42em}
+ .card .ex{padding:.45em .8em}
+ .sl .card.side.essay{width:58vw}
+ .essay p{line-height:1.33}
+}
+@media(max-width:820px) and (orientation:portrait){
+ .hero h1{font-size:clamp(46px,12.6vw,86px);max-width:92vw;margin:auto}
+ .hero .sub{font-size:clamp(19px,5vw,30px);margin-top:.53em}
+ .hero .tag{margin-bottom:.72em}
+ .sl .start{max-width:90vw}
+ .card.side .tt{flex-wrap:wrap}
+ .card.side .chips li{font-size:16px}
+ .card.side ol.jobs li{font-size:17px}
+ #bub{padding:.49em .83em .56em}
+ #bname{font-size:14px}
+ #btxt{font-size:clamp(16px,4.48vw,21px)}
+ [data-layout="low"] .sl.on .low{max-height:min(49dvh,calc(100dvh - 86px - var(--bubble-end,215px)))}
+}
+@media(max-width:400px) and (max-height:720px){
+ .hero h1{font-size:12.2vw}
+ .hero .sub{font-size:5vw}
+ .card.side .def,.card.side .ex p{font-size:17px}
+ .head h2{font-size:30px}
+ .quiz .qhead{gap:.24em}.quiz .timer{margin:.25em 0 .42em}
+ .quiz .qs{font-size:17px;margin-bottom:.5em}
+ .quiz .ans{gap:.42em}
+ .quiz .ans button{min-height:39px;font-size:16px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .hero{top:1.7dvh}.hero h1{font-size:12.5dvh}.hero .tag{font-size:3.4dvh}.hero .sub{font-size:4.6dvh}
+ .sl .start{bottom:62px}
+ .head h2{font-size:clamp(23px,3.7vw,31px)}
+ .head{top:6px;left:12px}
+ .kick{font-size:12px;margin-bottom:5px}
+ .case{top:8px;padding:.25em .6em;transform:translateX(-50%);animation:none!important}
+ .case .lil{font-size:19px}.case small{font-size:12px}
+ #bub{padding:.3em .7em;border-radius:18px;border-width:3px}
+ #bname{font-size:12px;border-width:2px;margin-bottom:.15em}
+ #btxt{font-size:15px;line-height:1.16}
+ [data-layout="low"] .sl.on .low{max-height:min(46dvh,calc(100dvh - 66px - var(--bubble-end,154px)));padding:9px}
+ .team,.card.low .team{display:flex;flex-direction:row;gap:.44em}
+ .team .pill{font-size:14px;padding:.05em .53em}
+ .team>div{gap:.12em}.team b{font-size:13px}
+ .sl .card.side,.sl .card.side.essay{width:49vw;padding:12px;font-size:15px}
+ .sl .card.side .def,.sl .card.side .ex p,.sl .card.side p,.sl .card.side .chips li,.sl .card.side .tt,.sl .card.side .jobs li{font-size:16px}
+ .sl .card.side .tt{flex-wrap:wrap}
+ .sl .quiz{padding:10px 13px}
+ .quiz .qhead{gap:6px;margin-bottom:5px}.quiz .qhead .lil{font-size:22px}
+ .quiz .qn,.quiz .score,.quiz .reveal,.quiz .qpill{font-size:15px}
+ .quiz .timer{margin:.23em 0 .4em;height:20px}
+ .quiz .qs{margin-bottom:.38em;font-size:17px}.quiz .ans button{font-size:15px}
+ .quiz .timer span{font-size:14px}
+}
+/* A small page tab appears only on panels that still have content below. */
+#more{position:fixed;z-index:25;cursor:pointer;color:white;background:#253653;border-radius:22px;border:2px solid var(--ink);box-shadow:2px 2px 0 #171328;padding:4px 13px;font:900 14px/1.18 Nunito,sans-serif}
+#more:hover{background:#105348}
+@media(max-width:375px) and (max-height:660px){.lesson-dock{bottom:9px}}
+@media(max-height:510px) and (orientation:landscape){#more{font-size:12px;padding:3px 10px}}

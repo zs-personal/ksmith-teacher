@@ -1,0 +1,14 @@
+.room-home{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:#fff6de;font-weight:800;outline-offset:4px;white-space:nowrap}
+.room-home svg{width:1.08em;height:1.08em}
+body>.room-home{position:fixed;left:max(14px,calc(50vw - 85dvh));top:max(14px,calc(50dvh - 26.4vw));font-size:clamp(14px,1.95vmin,20px);z-index:24;height:clamp(38px,5.5vmin,51px);border-radius:30px;background:#211d28dc;border:1px solid #ffedbf8c;padding:0 1em;box-shadow:0 3px 8px #1e19264a}
+body:has(#toolbar:not([hidden]))>.room-home{display:none}
+#toolbar .room-home{width:38px;height:36px;border-radius:32px;flex-shrink:0}
+#toolbar .room-home span{display:none}
+#toolbar .room-home svg{height:19px;width:19px}
+.room-home:focus-visible{outline:3px solid #ffdc81}
+body>.room-home:hover{background:#164946}
+#toolbar .room-home:hover{background:#ffffff25}
+#status{color:white;background:linear-gradient(#143f45dd,#162c32e0),url('./cover.webp') center/cover}
+@media(max-width:790px){#toolbar .room-home{width:24px;min-width:22px}#toolbar .room-home svg{width:16px;height:16px}}
+@media(max-width:540px) and (max-aspect-ratio:4/3){body>.room-home{top:17px}}
+@media(max-height:450px){body>.room-home{top:7px;left:9px;height:30px;padding:0 .72em;font-size:12px}}
