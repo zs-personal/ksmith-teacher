@@ -251,11 +251,14 @@ nav button:disabled{opacity:.68}
 .ans button.no,.ans button.yes{border-color:#fff0c4;box-shadow:0 2px 2px #0003}
 .ans button.no{background:#954331;color:#fff7df}
 .ans button.yes{background:#a8f5bc;color:#114632}
-.ans :is(.yes,.no) b{font-size:0;background:none;box-shadow:none;width:auto}
-.ans :is(.yes,.no) b::before{font-size:clamp(19px,1.94vw,32px);line-height:1}
-.ans .yes b::before{content:"✓"}
-.ans .no b::before{content:"×"}
-.ans:has(.yes) button:not(.yes){opacity:.711}
+.ans button b{position:relative;line-height:1}
+.ans b svg{display:none;position:absolute;inset:0;margin:auto;width:72%;height:72%;fill:none;stroke:#fff9e8;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.ans button.yes b{background:#14563f}
+.ans button.no b{background:#6f2821}
+.ans :is(.yes,.no) b span{opacity:0}
+.ans :is(.yes,.no) b svg{display:block}
+.ans .yes .cross,.ans .no .tick{display:none}
+.ans:has(.yes) button:not(.yes,.no){opacity:.711}
 .qfoot{display:flex;gap:.3em;align-items:center;justify-content:center;min-height:1.49em;margin-top:1.58dvh;text-align:center}
 .reveal,.qpill{font-size:.926em;line-height:1.21;color:#ffe19b}
 .reveal:empty,.qpill:empty{display:none}

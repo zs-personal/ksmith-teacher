@@ -275,6 +275,83 @@ function bulb(c,x,y,z,intensity,dist){
 bulb('#ffb154',-2.09,3.42,-3.16,1.51,4.32)
 bulb('#ffe792',3.12,4.15,-2.84,1.14,5.22)
 
+// Felt bows have pinched folds at the center and round, thick outer hems.
+function bowTie(p,x,y,z,c){
+ const g=group(p,x,y,z);g.rotation.x=-.286
+ const shadow=new T.Color(c).multiplyScalar(.54).getHex(),stitch=new T.Color(c).lerp(new T.Color('#ffeed0'),.31).getHex()
+ for(const d of [-1,1]){
+   const wing=group(g);wing.rotation.y=d*.245
+   cut(wing,c,0,0,-.013,[[.022*d,.02],[.105*d,.061],[.133*d,.063],[.141*d,.046],[.144*d,.002],[.139*d,-.049],[.128*d,-.059],[.103*d,-.055],[.025*d,-.02]],.028,.010)
+   cord(wing,shadow,.0055,[[d*.028,0,.027],[d*.064,.006,.027],[d*.102,.005,.026]])
+   cord(wing,stitch,.0034,[[d*.044,-.011,.025],[d*.069,-.018,.026],[d*.1,-.023,.025]])
+ }
+ box(g,shadow,0,0,.003,.085,.091,.077,.024)
+ box(g,c,0,.001,.017,.074,.089,.067,.022)
+ return g
+}
+// Sew the shirt, collar and lapels over the actual curved chest of this puppet.
+// Each row describes a height and the two edges of one pattern piece.
+function tailoring(q,w,depth){
+ const {rig,o}=q,a=o.animal,scale=w/.45
+ const lapel={fox:'#376979',lion:'#83293a',bear:'#0c4d43',dog:'#664232',rabbit:'#904769',panda:'#416395'}[a]
+ const lining={fox:'#1b3444',lion:'#571f30',bear:'#153c32',dog:'#462939',rabbit:'#452744',panda:'#253951'}[a]
+ const at=(x,y,d)=>[x*scale,y,depth*sqrt(max(.015,1-(x/.45)**2-((y-.691)/.475)**2))+d]
+ const seg=(r,t)=>r[1]+(r[2]-r[1])*t
+ function panel(color,rows,lift,roll=.004){
+   let p=[],f=[],sides=[],cols=8,k=0
+   function addRow(a,b,t){
+    const y=a[0]+(b[0]-a[0])*t
+    for(let j=0;j<=cols;j++){
+      const u=j/cols,x=seg(a,u)*(1-t)+seg(b,u)*t
+      p.push(...at(x,y,lift+roll*sin(u*pi)))
+      const i=k*(cols+1)+j
+      if(k>0&&j>0)f.push(i-cols-2,i-1,i,i-cols-2,i,i-cols-1)
+    }
+    k++
+   }
+   for(let m=1;m<rows.length;m++){
+     let a=rows[m-1],b=rows[m],n=Math.max(1,Math.ceil((a[0]-b[0])/.022))
+     for(let j=m===1?0:1;j<=n;j++)addRow(a,b,j/n)
+   }
+   const last=(k-1)*(cols+1)
+   for(let j=0;j<=cols;j++)sides.push(j)
+   for(let j=1;j<k;j++)sides.push(j*(cols+1)+cols)
+   for(let j=cols-1;j>=0;j--)sides.push(last+j)
+   for(let j=k-2;j>0;j--)sides.push(j*(cols+1))
+   const start=p.length/3
+   for(const i of sides){
+     const [x,y,z]=p.slice(i*3,i*3+3)
+     p.push(x,y,z,x,y,z-lift-.008)
+   }
+   for(let m=0;m<sides.length;m++){
+     const i=start+2*m,j=start+2*((m+1)%sides.length)
+     f.push(i,j,i+1,j,j+1,i+1)
+   }
+   let geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   geo.setIndex(f);geo.computeVertexNormals();put(rig,geo,color)
+ }
+ function pair(color,r,lift,roll){
+   panel(color,r,lift,roll)
+   panel(color,r.map(([y,x,v])=>[y,-v,-x]),lift,roll)
+ }
+ const pointed=['fox','lion','dog'].includes(a)
+ const hue={bear:'#38ba8b',panda:'#ffa038',rabbit:'#e86c9e'}[a]||o.accent
+ panel('#fff5e1',[[1.076,-.152,.152],[.982,-.138,.138],[.847,-.084,.084],[.706,-.003,.003]],.013)
+ pair(lapel,[[1.076,.121,.181],[1.02,.116,.269],[.956,.095,.194],[.928,.087,.224],[.886,.075,.196],[.69,.001,.013]],.023,.008)
+ for(const d of [-1,1]){
+   cord(rig,lining,.006,[[.124,1.052],[.095,.957],[.075,.886],[.003,.69]].map(([x,y])=>at(d*x,y,.024)))
+   stitches(rig,thread,.0034,8,t=>at(d*(.182-.156*t),.89-.168*t,.035),.49)
+ }
+ pair('#fff7e1',[[1.048,.116,.131],[1.004,.053,.166],[.975,.013,.149],[.949,.037,.127],[.888,.092,.094]],.04,.009)
+ if(pointed){
+   panel(hue,[[.955,-.027,.027],[.899,-.026,.026],[.799,-.047,.047],[.77,-.048,.048],[.732,-.002,.002]],.038,.008)
+   for(let y of [.788,.844])cord(rig,thread,.005,[at(-.031,y,.047),at(0,y+.014,.05),at(.03,y+.028,.047)])
+   const knot=group(rig,...at(0,.956,.059));knot.rotation.x=-.455
+   cut(knot,hue,0,0,-.016,[[-.048,.024],[.047,.024],[.026,-.031],[-.026,-.031]],.03,.009)
+ }else bowTie(rig,...at(0,.933,.063),hue)
+}
+
 // Wardrobe and needle-felted faces. Distances are local to each puppet.
 const models=[
  {animal:'fox',fur:'#eb7837',cream:'#fff0ca',coat:'#25445a',cuff:'#346779',accent:'#ffba3b',paw:'#492834',iris:'#764226',size:.97,lean:.12},
@@ -297,15 +374,6 @@ function label(p,str,x,y,z,w,h,bg,fg,font='Fraunces',px=.6,border=true){
  texs.push(t)
  let m=new T.MeshStandardMaterial({map:t,roughness:.95,alphaTest:.35});dress(m,'felt')
  return put(p,new T.PlaneGeometry(w,h),m,x,y,z)
-}
-function bowTie(p,x,y,z,c){
- let g=group(p,x,y,z);g.rotation.x=-.14
- for(const s of [-1,1]){
-  const wing=ball(g,c,s*.11,.003,0,.093,.076,.043)
-  wing.rotation.z=s*.13
-  cord(g,c,.008,[[s*.04,.004,.038],[s*.082,0,.041],[s*.105,.007,.041]])
- }
- ball(g,c,0,0,.018,.062,.066,.046);return g
 }
 function suit(q){
  const {o,rig}=q,a=o.animal,w=o.w||.428,bird=a==='penguin'||a==='owl',coat=o.coat,z=.371
@@ -330,27 +398,10 @@ function suit(q){
    }
    for(let j=0;j<4;j++)ball(rig,j%2?'#fff4d2':'#efdabb',0,.982-j*.07,.302+j*.023,.19-j*.028,.108,.064)
   }
-  bowTie(rig,0,.94,.393,o.accent)
+  bowTie(rig,0,.935,a==='penguin'?.369:.397,o.accent)
   if(a==='penguin')for(let i=0;i<3;i++)button(rig,0,.792-.106*i,[.398,.407,.399][i],.028,soft('#32304a'))
  }else{
-  // The cream shirt, tweed lapels, and the contrast piping are separate felt pieces.
-  ball(rig,ivory,0,.934,.267,.204,.194,.098)
-  let vest=group(rig,0,0,0)
-  for(const s of [-1,1]){
-    let lap=group(vest,0,0,0)
-    const d=s*.18
-    cut(lap,o.cuff,0,0,.333,[[s*.101,1.04],[s*.254,.971],[s*.168,.865],[s*.213,.845],[s*.029,.658]],.023,.009)
-    lap.rotation.y=.345*s
-    lap.position.x=-.106*s
-    rod(lap,thread,.0048,[d,.84,.37],[.037*s,.675,.37])
-    ball(rig,milky,s*.092,.977,.34,.084,.099,.022).rotation.z=s*.66
-  }
-  if(['bear','panda','rabbit'].includes(a))bowTie(rig,0,.935,.396,o.accent)
-  else{
-   cut(rig,o.accent,0,0,.37,[[-.038,.935],[-.06,.772],[0,.709],[.06,.772],[.038,.935]],.022,.008)
-   ball(rig,o.accent,0,.946,.396,.068,.063,.044)
-   rod(rig,thread,.006,[-.05,.788,.402],[.046,.832,.402])
-  }
+  tailoring(q,w,z)
   for(let j=0;j<2;j++)button(rig,0,.649-.124*j,z+.001-j*.022,.032)
   // Breast pocket and a little ribbon identifying the lawyer's part.
   const pin=group(rig,.243,.712,z-.062)
@@ -359,8 +410,9 @@ function suit(q){
   box(pin,o.cuff,0,-.029,.025,.144,.039,.034,.013)
   stitches(pin,thread,.0045,4,u=>[-.06+.12*u,-.031,.047])
  }
- // Collar contact under the chin.
- ball(rig,'#32212b',0,1.068,0,.31,.111,.279)
+ // Round the neck and shoulder joints under the moving head and sleeves.
+ ball(rig,o.fur,0,1.098,0,.257,.133,.224)
+ for(const d of [-1,1])ball(rig,coat,d*(w-.064),.923,0,.101,.094,.117)
 }
 function armsFor(q){
  const {o,rig}=q,w=o.w||.428
@@ -417,7 +469,7 @@ function face(q){
    plush(g,fur,0,.314,0,.124,.371,.089,560,.015)
    ball(g,'#f69aab',0,.31,.052,.073,.279,.053)
    stitches(g,soft('#ce7381'),.0047,24,u=>[.082*sin(u*tau),.307+.285*cos(u*tau),.067])
-   if(s>0)bowTie(g,.021,.168,.11,'#d7486c').scale.setScalar(.72)
+   if(s>0)bowTie(g,.021,.168,.11,'#d7486c').scale.setScalar(.9)
   }
   if(a==='dog'){
    const g=group(h,.486*s,.083,-.015,true);ears.push(g);g.userData.z=s*.157;g.rotation.z=g.userData.z
